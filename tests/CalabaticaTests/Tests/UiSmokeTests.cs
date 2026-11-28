@@ -100,6 +100,39 @@ internal static class UiSmokeTests
         uiVm.CloseTemplatesCommand.Execute(null);
         uiVm.EditTaskCommand.Execute(uiVm.ActiveTasks[1]); await Idle(); Shot(winRoot, "editor");
         uiVm.CancelEditCommand.Execute(null);
+
+        // Düzenleyici en dolu hâliyle (seçili günler + 3 alt görev + hata metni) kaydırma çubuğu olmadan pencereye sığmalı:
+        // varsayılan boyut %100 ve %85, ayrıca en küçük pencere (900x600) %100.
+        var (startWidth, startHeight, startScale) = (win.Width, win.Height, uiVm.SelectedScaleOption);
+        foreach (var (width, height, scale) in new[] { (1440.0, 860.0, 1.0), (1440.0, 860.0, 0.85), (900.0, 600.0, 1.0) })
+        {
+            win.Width = width;
+            win.Height = height;
+            uiVm.SelectedScaleOption = uiVm.ScaleOptions.First(o => o.Value == scale);
+            uiVm.EditTaskCommand.Execute(uiVm.ActiveTasks[1]);
+            var draft = uiVm.Editor!;
+            draft.SelectedRecurrence = OptionSets.Find(OptionSets.Recurrences, Recurrence.SelectedDays);
+            for (int i = draft.Subtasks.Count; i < 3; i++)
+            {
+                draft.Subtasks.Add(new SubTask { Title = $"Alt görev {i + 1}" });
+            }
+
+            draft.ValidationError = Localizer.Instance["Err_DaysRequired"];
+            await Idle();
+            var dialog = (System.Windows.FrameworkElement)win.FindName("EditorDialog");
+            var bounds = dialog.TransformToAncestor(winRoot).TransformBounds(new System.Windows.Rect(dialog.RenderSize));
+            bool inside = bounds.Left >= -0.5 && bounds.Top >= -0.5 && bounds.Right <= winRoot.ActualWidth + 0.5 && bounds.Bottom <= winRoot.ActualHeight + 0.5;
+            int scrollBars = FindAll<System.Windows.Controls.ScrollViewer>(dialog)
+                .Count(s => s.TemplatedParent is not System.Windows.Controls.TextBox && s.IsVisible
+                    && s.ComputedVerticalScrollBarVisibility == System.Windows.Visibility.Visible);
+            Check(inside && scrollBars == 0,
+                $"ui: editor fits {width}x{height} at {scale:0.00} without scrolling (dialog {bounds.Width:0}x{bounds.Height:0} in {winRoot.ActualWidth:0}x{winRoot.ActualHeight:0}, scroll bars {scrollBars})");
+            Shot(winRoot, $"editor-{width:0}x{height:0}-{scale * 100:0}");
+            uiVm.CancelEditCommand.Execute(null);
+        }
+
+        (win.Width, win.Height, uiVm.SelectedScaleOption) = (startWidth, startHeight, startScale);
+        await Idle();
         uiClock.Advance(TimeSpan.FromMinutes(25)); uiVm.Tick(); await Idle(); Shot(winRoot, "break");
         uiVm.SelectedCategoryFilter = uiVm.CategoryFilters.Last(); await uiVm.SaveCurrentFilterCommand.ExecuteAsync(null);
         uiVm.SetSystemHighContrast(true); await Idle(); Shot(winRoot, "highcontrast");

@@ -96,7 +96,7 @@ public sealed partial class MainViewModel
 
             var task = new CyberTask
             {
-                Number = _nextTaskNumber++,
+                Number = NextTaskNumber(),
                 Title = item.Title,
                 Category = item.Category,
                 Notes = item.Notes,

@@ -545,6 +545,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Add_TitleLabel}" />
@@ -563,8 +564,72 @@
                                 <Button Grid.Row="1" Grid.Column="3" Margin="12,0,0,0" Style="{StaticResource AddButton}"
                                         Content="{loc:Tr Add_Button}" Command="{Binding AddTaskCommand}" />
 
-                                <!-- Hızlı ekleme komutlarının canlı önizlemesi -->
-                                <TextBlock Grid.Row="2" Grid.ColumnSpan="4" Margin="2,6,0,0" FontSize="13" Foreground="{DynamicResource YellowBrush}"
+                                <!-- "Ne zaman" çipleri: bugün / yarın / her gün / hafta içi / hafta sonu. Satıra yazılan @ ve * komutları önce gelir. -->
+                                <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,10,0,0">
+                                    <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Add_WhenLabel}" />
+                                    <ListBox x:Name="WhenList" Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Add_WhenLabel}"
+                                             ItemsSource="{Binding WhenOptions}" SelectedItem="{Binding SelectedWhenOption}" />
+                                </StackPanel>
+
+                                <!-- Saat: elle yaz (14:30 ya da 14) veya ⏱ ile seçiciyi aç -->
+                                <StackPanel Grid.Row="2" Grid.Column="3" Margin="12,10,0,0">
+                                    <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="TaskTimeBox" Width="86" Height="26" Padding="6,2" VerticalContentAlignment="Center"
+                                                 Style="{StaticResource NeonTextBox}" MaxLength="5" HorizontalContentAlignment="Center"
+                                                 Tag="{loc:Tr Add_TimeHint}" AutomationProperties.Name="{loc:Tr Time_Hour}"
+                                                 Text="{Binding NewTaskTime, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button x:Name="TimePickerButton" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource SmallButton}" Content="▾"
+                                                AutomationProperties.Name="{loc:Tr Tip_PickTime}" ToolTip="{loc:Tr Tip_PickTime}"
+                                                Command="{Binding ToggleTimePickerCommand}" />
+                                    </StackPanel>
+                                    <Popup x:Name="TimePickerPopup" PlacementTarget="{Binding ElementName=TimePickerButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                                           IsOpen="{Binding IsTimePickerOpen, Mode=TwoWay}">
+                                        <Border Margin="0,6,0,0" Padding="12" BorderThickness="1.5" Background="{StaticResource PanelBrush}"
+                                                BorderBrush="{DynamicResource CyanBrush}">
+                                            <Border.LayoutTransform>
+                                                <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
+                                            </Border.LayoutTransform>
+                                            <StackPanel Width="318">
+                                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
+                                                <ItemsControl Focusable="False" ItemsSource="{Binding HourOptions}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="6" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Margin="0,0,5,5" Style="{StaticResource SmallButton}" Content="{Binding}"
+                                                                    Command="{Binding DataContext.PickHourCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Margin="0,6,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Minute}" />
+                                                <ItemsControl Focusable="False" ItemsSource="{Binding MinuteOptions}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="4" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Margin="0,0,5,0" Style="{StaticResource SmallButton}" Content="{Binding}"
+                                                                    Command="{Binding DataContext.PickMinuteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Button Margin="0,10,0,0" HorizontalAlignment="Right" Style="{StaticResource SmallButton}"
+                                                        Content="{loc:Tr Quick_Clear}" Command="{Binding ClearTimeCommand}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                </StackPanel>
+
+                                <!-- Hızlı ekleme komutlarının ve panel seçiminin canlı önizlemesi -->
+                                <TextBlock Grid.Row="3" Grid.ColumnSpan="4" Margin="2,6,0,0" FontSize="13" Foreground="{DynamicResource YellowBrush}"
                                            TextTrimming="CharacterEllipsis" Text="{Binding QuickAddPreview}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -577,12 +642,12 @@
                                     </TextBlock.Style>
                                 </TextBlock>
 
-                                <ListBox Grid.Row="3" Grid.ColumnSpan="3" Margin="0,10,0,0"
+                                <ListBox Grid.Row="4" Grid.ColumnSpan="3" Margin="0,10,0,0"
                                          Style="{StaticResource ChipList}"
                                          ItemContainerStyle="{StaticResource PriorityChipStyle}"
                                          ItemsSource="{Binding PriorityOptions}"
                                          SelectedItem="{Binding SelectedPriorityOption}" />
-                                <StackPanel Grid.Row="3" Grid.Column="3" Margin="12,10,0,6" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                <StackPanel Grid.Row="4" Grid.Column="3" Margin="12,10,0,6" VerticalAlignment="Top" HorizontalAlignment="Right"
                                             Orientation="Horizontal">
                                     <!-- Son işlemi geri al (ekle/tamamla/düzenle/taşı/sil); ipucu neyin geri alınacağını söyler -->
                                     <Button Margin="0,0,8,0" Style="{StaticResource SmallButton}" Content="{loc:Tr Btn_Undo}"
@@ -942,148 +1007,172 @@
                 <KeyBinding Key="Return" Command="{Binding SaveEditCommand}" />
             </Grid.InputBindings>
             <local:ChamferFrame Fill="{StaticResource BackdropBrush}" Chamfer="30" Corners="All" />
-            <Grid>
-                <Grid.LayoutTransform>
-                    <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
-                </Grid.LayoutTransform>
-                <Grid Width="680" HorizontalAlignment="Center" VerticalAlignment="Center" DataContext="{Binding Editor}">
-                    <!-- Düzenleyici genel ölçeğe göre %10 daha büyük (okunabilirlik) -->
+            <!--
+                Kaydırma çubuğu yok: iki sütun, her şey tek bakışta. Pencere küçükse (en küçük 900x600 dahil) Viewbox
+                diyaloğu orantılı küçültür; yalnızca küçültür, büyütmez. Alt görev listesi tek istisna: çok uzarsa kendi içinde kayar.
+            -->
+            <Viewbox Margin="12" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
                     <Grid.LayoutTransform>
-                        <ScaleTransform ScaleX="1.1" ScaleY="1.1" />
+                        <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
                     </Grid.LayoutTransform>
-                    <local:ChamferFrame Fill="{StaticResource PanelBrush}" Stroke="{DynamicResource YellowBrush}"
-                                        StrokeThickness="2" Chamfer="20" Corners="TopLeft, BottomRight" />
-                    <!-- %100 ölçekte de pencereye sığsın (700 × 1.1 + kenar); taşan içerik kayar -->
-                    <ScrollViewer MaxHeight="700" Margin="28,22,28,22" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False" RenderOptions.EdgeMode="Aliased">
-                        <StackPanel RenderOptions.EdgeMode="Unspecified">
-                            <TextBlock FontSize="22" FontWeight="Bold" Foreground="{DynamicResource YellowBrush}" Text="{Binding Heading}" />
+                    <Grid x:Name="EditorDialog" Width="1080" DataContext="{Binding Editor}">
+                        <!-- Düzenleyici genel ölçeğe göre %10 daha büyük (okunabilirlik) -->
+                        <Grid.LayoutTransform>
+                            <ScaleTransform ScaleX="1.1" ScaleY="1.1" />
+                        </Grid.LayoutTransform>
+                        <local:ChamferFrame Fill="{StaticResource PanelBrush}" Stroke="{DynamicResource YellowBrush}"
+                                            StrokeThickness="2" Chamfer="20" Corners="TopLeft, BottomRight" />
+                        <Grid Margin="28,22,28,22" RenderOptions.EdgeMode="Unspecified">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Title}" />
-                            <TextBox x:Name="EditorTitleBox" Style="{StaticResource NeonTextBox}" MaxLength="120"
-                                     Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.ColumnSpan="3" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource YellowBrush}" Text="{Binding Heading}" />
 
-                            <!-- Notlar: çok satırlı; Enter satır ekler (kaydetmez), Kaydet butonu veya başka alanda Enter ile kaydedilir -->
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Notes}" />
-                            <TextBox Style="{StaticResource NeonTextBox}" MaxLength="4000" Tag="{loc:Tr Notes_Hint}"
-                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="140"
-                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
-                                     Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+                            <!-- SOL: ne yapılacak -->
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Title}" />
+                                <TextBox x:Name="EditorTitleBox" Style="{StaticResource NeonTextBox}" MaxLength="120"
+                                         Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="16" />
-                                    <ColumnDefinition Width="180" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Category}" />
-                                    <TextBox Style="{StaticResource NeonTextBox}" MaxLength="40" Tag="{loc:Tr Add_CategoryHint}"
-                                             Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Hours}" />
-                                    <TextBox Style="{StaticResource NeonTextBox}" MaxLength="5"
-                                             Text="{Binding HoursText, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                            </Grid>
+                                <!-- Notlar: çok satırlı; Enter satır ekler (kaydetmez), Kaydet butonu veya başka alanda Enter ile kaydedilir -->
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Notes}" />
+                                <TextBox Style="{StaticResource NeonTextBox}" MaxLength="4000" Tag="{loc:Tr Notes_Hint}"
+                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="96"
+                                         VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                         Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Priority}" />
-                            <ListBox Style="{StaticResource ChipList}" ItemContainerStyle="{StaticResource PriorityChipStyle}"
-                                     ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="160" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Category}" />
+                                        <TextBox Style="{StaticResource NeonTextBox}" MaxLength="40" Tag="{loc:Tr Add_CategoryHint}"
+                                                 Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Hours}" />
+                                        <TextBox Style="{StaticResource NeonTextBox}" MaxLength="5"
+                                                 Text="{Binding HoursText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
 
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="16" />
-                                    <ColumnDefinition Width="180" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_DueDate}" />
-                                    <TextBox Style="{StaticResource NeonTextBox}" MaxLength="10"
-                                             Text="{Binding DueDateText, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_DueTime}" />
-                                    <TextBox Style="{StaticResource NeonTextBox}" MaxLength="5"
-                                             Text="{Binding DueTimeText, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                            </Grid>
-                            <WrapPanel Margin="0,8,0,0">
-                                <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Today}" Command="{Binding SetDueTodayCommand}" />
-                                <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Tomorrow}" Command="{Binding SetDueTomorrowCommand}" />
-                                <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_NextWeek}" Command="{Binding SetDueNextWeekCommand}" />
-                                <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Clear}" Command="{Binding ClearDueCommand}" />
-                            </WrapPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Priority}" />
+                                <ListBox Style="{StaticResource ChipList}" ItemContainerStyle="{StaticResource PriorityChipStyle}"
+                                         ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority}" />
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Recurrence}" />
-                            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding RecurrenceOptions}" SelectedItem="{Binding SelectedRecurrence}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Subtasks}" />
+                                <ScrollViewer MaxHeight="150" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding Subtasks}" ItemTemplate="{StaticResource EditorSubtaskTemplate}" />
+                                </ScrollViewer>
+                                <TextBox Margin="0,8,0,0" Style="{StaticResource NeonTextBox}" MaxLength="120" Tag="{loc:Tr Subtask_Hint}"
+                                         Text="{Binding NewSubtaskTitle, UpdateSourceTrigger=PropertyChanged}">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding AddSubtaskCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </StackPanel>
 
-                            <!-- Seçili günler: Pzt..Paz çipleri + hızlı seçimler -->
-                            <StackPanel Margin="0,4,0,0">
-                                <StackPanel.Visibility>
-                                    <Binding Path="IsDaysRecurrence">
-                                        <Binding.Converter>
-                                            <BooleanToVisibilityConverter />
-                                        </Binding.Converter>
-                                    </Binding>
-                                </StackPanel.Visibility>
-                                <TextBlock Margin="0,4,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Rec_DaysLabel}" />
-                                <ItemsControl Focusable="False" ItemsSource="{Binding DayToggles}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Button Margin="0,0,6,6" Style="{StaticResource DayChipButton}" Content="{Binding Label}"
-                                                    Command="{Binding DataContext.Editor.ToggleDayCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <WrapPanel>
-                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_Weekdays}" Command="{Binding SelectWeekdaysCommand}" />
-                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_Weekend}" Command="{Binding SelectWeekendCommand}" />
-                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_AllDays}" Command="{Binding SelectAllDaysCommand}" />
+                            <!-- SAĞ: ne zaman -->
+                            <StackPanel Grid.Row="1" Grid.Column="2">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="160" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_DueDate}" />
+                                        <TextBox Style="{StaticResource NeonTextBox}" MaxLength="10"
+                                                 Text="{Binding DueDateText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_DueTime}" />
+                                        <TextBox Style="{StaticResource NeonTextBox}" MaxLength="5"
+                                                 Text="{Binding DueTimeText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Today}" Command="{Binding SetDueTodayCommand}" />
+                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Tomorrow}" Command="{Binding SetDueTomorrowCommand}" />
+                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_NextWeek}" Command="{Binding SetDueNextWeekCommand}" />
+                                    <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Clear}" Command="{Binding ClearDueCommand}" />
                                 </WrapPanel>
+
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Recurrence}" />
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding RecurrenceOptions}" SelectedItem="{Binding SelectedRecurrence}" />
+
+                                <!-- Seçili günler: Pzt..Paz çipleri + hızlı seçimler -->
+                                <StackPanel Margin="0,4,0,0">
+                                    <StackPanel.Visibility>
+                                        <Binding Path="IsDaysRecurrence">
+                                            <Binding.Converter>
+                                                <BooleanToVisibilityConverter />
+                                            </Binding.Converter>
+                                        </Binding>
+                                    </StackPanel.Visibility>
+                                    <TextBlock Margin="0,4,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Rec_DaysLabel}" />
+                                    <ItemsControl Focusable="False" ItemsSource="{Binding DayToggles}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Margin="0,0,6,6" Style="{StaticResource DayChipButton}" Content="{Binding Label}"
+                                                        Command="{Binding DataContext.Editor.ToggleDayCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_Weekdays}" Command="{Binding SelectWeekdaysCommand}" />
+                                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_Weekend}" Command="{Binding SelectWeekendCommand}" />
+                                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Rec_AllDays}" Command="{Binding SelectAllDaysCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <TextBlock Margin="0,4,0,0" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource GreyBrush}" TextWrapping="Wrap" Text="{loc:Tr Rec_Note}">
+                                    <TextBlock.Visibility>
+                                        <Binding Path="IsAnyRecurrence">
+                                            <Binding.Converter>
+                                                <BooleanToVisibilityConverter />
+                                            </Binding.Converter>
+                                        </Binding>
+                                    </TextBlock.Visibility>
+                                </TextBlock>
+
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Reminder}" />
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding SelectedReminder}" />
+                                <TextBlock Margin="0,2,0,0" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource GreyBrush}" TextWrapping="Wrap" Text="{loc:Tr Edit_ReminderNote}" />
                             </StackPanel>
-                            <TextBlock Margin="0,4,0,0" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource GreyBrush}" TextWrapping="Wrap" Text="{loc:Tr Rec_Note}">
-                                <TextBlock.Visibility>
-                                    <Binding Path="IsAnyRecurrence">
-                                        <Binding.Converter>
-                                            <BooleanToVisibilityConverter />
-                                        </Binding.Converter>
-                                    </Binding>
-                                </TextBlock.Visibility>
-                            </TextBlock>
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Reminder}" />
-                            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding SelectedReminder}" />
-                            <TextBlock Margin="0,2,0,0" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource GreyBrush}" TextWrapping="Wrap" Text="{loc:Tr Edit_ReminderNote}" />
-
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="{loc:Tr Field_Subtasks}" />
-                            <ItemsControl Focusable="False" ItemsSource="{Binding Subtasks}" ItemTemplate="{StaticResource EditorSubtaskTemplate}" />
-                            <TextBox Margin="0,8,0,0" Style="{StaticResource NeonTextBox}" MaxLength="120" Tag="{loc:Tr Subtask_Hint}"
-                                     Text="{Binding NewSubtaskTitle, UpdateSourceTrigger=PropertyChanged}">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Return" Command="{Binding AddSubtaskCommand}" />
-                                </TextBox.InputBindings>
-                            </TextBox>
-
-                            <TextBlock Margin="0,14,0,0" FontSize="14" Foreground="{StaticResource RedBrush}" TextWrapping="Wrap"
-                                       Text="{Binding ValidationError}" />
-
-                            <StackPanel Margin="0,16,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
-                                <Button Margin="0,0,12,0" Style="{StaticResource ChamferButton}" Content="{loc:Tr Edit_Cancel}"
-                                        Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                                <Button Style="{StaticResource AddButton}" Content="{loc:Tr Edit_Save}"
-                                        Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </ScrollViewer>
+                            <!-- Alt şerit: hata metni solda, düğmeler sağda -->
+                            <DockPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,18,0,0">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Margin="0,0,12,0" Style="{StaticResource ChamferButton}" Content="{loc:Tr Edit_Cancel}"
+                                            Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                    <Button Style="{StaticResource AddButton}" Content="{loc:Tr Edit_Save}"
+                                            Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </StackPanel>
+                                <TextBlock VerticalAlignment="Center" Margin="0,0,16,0" FontSize="14" Foreground="{StaticResource RedBrush}" TextWrapping="Wrap"
+                                           Text="{Binding ValidationError}" />
+                            </DockPanel>
+                        </Grid>
+                    </Grid>
                 </Grid>
-            </Grid>
+            </Viewbox>
         </Grid>
 
         <!-- ═════════════ ŞABLONLAR ═════════════ -->

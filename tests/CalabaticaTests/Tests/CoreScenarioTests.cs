@@ -121,7 +121,7 @@ internal static class CoreScenarioTests
         vm.NewTaskTitle = "Spor"; vm.NewTaskCategory = "sağlık"; vm.NewTaskHours = "1";
         vm.SelectedPriorityOption = vm.PriorityOptions[1];
         await vm.AddTaskCommand.ExecuteAsync(null);
-        Check(vm.ActiveTasks.Count == 2 && vm.ActiveTasks[0].Code == "#003" && vm.ActiveTasks[0].EstimatedHours == 1.5, "add tasks (#003, 1,5h)");
+        Check(vm.ActiveTasks.Count == 2 && vm.ActiveTasks[0].Code == "#001" && vm.ActiveTasks[0].EstimatedHours == 1.5, "add tasks (earlier tasks were deleted -> #001, 1,5h)");
         Check(vm.HasCategories && vm.CategoryFilters.Count == 3, "category filters built");
 
         vm.SelectedCategoryFilter = vm.CategoryFilters.First(c => c.Value == "iş");

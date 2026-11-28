@@ -27,6 +27,16 @@ public static class OptionSets
         new(Recurrence.SelectedDays, "Rec_Days"),
     ];
 
+    public static IReadOnlyList<LocalizedOption<QuickWhen>> QuickWhens { get; } =
+    [
+        new(QuickWhen.None, "Rec_None"),
+        new(QuickWhen.Today, "Quick_Today"),
+        new(QuickWhen.Tomorrow, "Quick_Tomorrow"),
+        new(QuickWhen.Daily, "Rec_AllDays"),
+        new(QuickWhen.Weekdays, "Rec_Weekdays"),
+        new(QuickWhen.Weekend, "Rec_Weekend"),
+    ];
+
     public static IReadOnlyList<LocalizedOption<int?>> Reminders { get; } =
     [
         new(null, "Rem_Off"),

@@ -49,17 +49,18 @@ public sealed partial class MainViewModel
 
     private bool CanAddTask()
     {
-        var parsed = QuickAddParser.Parse(NewTaskTitle, Today);
-        return !string.IsNullOrWhiteSpace(parsed.Title)
+        return TryParseQuickAdd(out var parsed)
+            && !string.IsNullOrWhiteSpace(parsed.Title)
             && (parsed.Hours is not null || InputParsing.TryParseHours(NewTaskHours, out _));
     }
 
-    /// <summary>Hızlı ekleme: satırdaki #kategori, !, @tarih/@saat, *tekrar, ~süre komutları uygulanır.</summary>
+    /// <summary>
+    /// Hızlı ekleme: satırdaki #kategori, !, @tarih/@saat, *tekrar, ~süre komutları ve paneldeki "ne zaman"/saat seçimi uygulanır.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanAddTask))]
     private async Task AddTaskAsync()
     {
-        var parsed = QuickAddParser.Parse(NewTaskTitle, Today);
-        if (string.IsNullOrWhiteSpace(parsed.Title))
+        if (!TryParseQuickAdd(out var parsed) || string.IsNullOrWhiteSpace(parsed.Title))
         {
             return;
         }
@@ -95,6 +96,7 @@ public sealed partial class MainViewModel
         UpdateDerivedState(task, Now);
         ActiveTasks.Add(task);
         NewTaskTitle = string.Empty; // kategori kutusu bilinçli korunur: aynı kategoriye art arda ekleme kolay olsun
+        ResetQuickSchedule(); // "ne zaman"/saat sıfırlanır: sonraki görev yanlışlıkla tekrarlayan olmasın
         OnTasksChanged(TaskChange.Membership);
 
         PushUndo(_loc.Format("Undo_Add", task.Code), async () =>
@@ -514,7 +516,12 @@ public sealed partial class MainViewModel
 
     private void UpdateQuickAddPreview()
     {
-        var parsed = QuickAddParser.Parse(NewTaskTitle, Today);
+        if (!TryParseQuickAdd(out var parsed))
+        {
+            QuickAddPreview = _loc["Err_Time"];
+            return;
+        }
+
         if (!parsed.HasTokens)
         {
             QuickAddPreview = string.Empty;

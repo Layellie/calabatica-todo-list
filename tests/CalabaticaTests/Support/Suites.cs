@@ -24,6 +24,7 @@ internal static class Suites
         (nameof(TaskEditorApplyTests), TaskEditorApplyTests.Run),
         (nameof(ThemeApplierTests), ThemeApplierTests.Run),
         (nameof(NumberingTests), NumberingTests.Run),
+        (nameof(QuickScheduleTests), QuickScheduleTests.Run),
         (nameof(PackageVerificationTests), PackageVerificationTests.Run),
         (nameof(LoggingTests), LoggingTests.Run),
         (nameof(UiSmokeTests), UiSmokeTests.Run),

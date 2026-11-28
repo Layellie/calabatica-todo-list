@@ -18,6 +18,17 @@ public sealed record QuickAddResult(
         Category is not null || Priority is not null || DueDate is not null || DueTime is not null || Recurrence is not null || Hours is not null;
 }
 
+/// <summary>Hızlı ekleme panelindeki "ne zaman" seçimi. Satıra yazılan komutlar her zaman bundan önce gelir.</summary>
+public enum QuickWhen
+{
+    None,
+    Today,
+    Tomorrow,
+    Daily,
+    Weekdays,
+    Weekend,
+}
+
 /// <summary>
 /// Doğal dil hızlı ekleme. Yanlış eşleşmeyi önlemek için her komut bir işaretle başlar
 /// (ör. "Cuma namazı" başlığı tarih sanılmasın):
@@ -70,7 +81,9 @@ public static class QuickAddParser
 
     private static readonly string[] s_dayMonthFormats = ["d.M", "dd.MM", "d/M", "dd/MM"];
 
-    public static QuickAddResult Parse(string? input, DateOnly today)
+    /// <param name="when">Panelden seçilen gün/tekrar; yalnızca satırın söylemediğini doldurur.</param>
+    /// <param name="pickedTime">Panelden seçilen saat; satırda "@14:00" varsa o geçerli.</param>
+    public static QuickAddResult Parse(string? input, DateOnly today, QuickWhen when = QuickWhen.None, TimeOnly? pickedTime = null)
     {
         var titleWords = new List<string>();
         string? category = null;
@@ -90,6 +103,26 @@ public static class QuickAddParser
 
             titleWords.Add(word);
         }
+
+        // Panel seçimi, aşağıdaki otomatik tarihten ÖNCE uygulanır (ör. "Yarın" çipi + "@14:00" → yarın 14:00).
+        if (recurrence is null)
+        {
+            (recurrence, repeatDays) = when switch
+            {
+                QuickWhen.Daily => (CyberTodo.Models.Recurrence.Daily, WeekDays.None),
+                QuickWhen.Weekdays => (CyberTodo.Models.Recurrence.SelectedDays, WeekDays.Weekdays),
+                QuickWhen.Weekend => (CyberTodo.Models.Recurrence.SelectedDays, WeekDays.Weekend),
+                _ => ((Recurrence?)null, repeatDays),
+            };
+        }
+
+        date ??= when switch
+        {
+            QuickWhen.Today => today,
+            QuickWhen.Tomorrow => today.AddDays(1),
+            _ => null,
+        };
+        time ??= pickedTime;
 
         // Tekrarlayan ama tarihsiz: ilk uygun gün (bugün dahil). Düzenleyiciyle aynı kural.
         if (recurrence is { } rec && date is null)

@@ -101,6 +101,24 @@ internal static class UiSmokeTests
         uiVm.EditTaskCommand.Execute(uiVm.ActiveTasks[1]); await Idle(); Shot(winRoot, "editor");
         uiVm.CancelEditCommand.Execute(null);
 
+        // Saat seçici: Popup ayrı bir pencere açtığı için ekranda AÇILMAZ; içeriği sökülüp ekran dışında yerleştirilir.
+        var pickerPopup = (System.Windows.Controls.Primitives.Popup)win.FindName("TimePickerPopup");
+        var pickerContent = (System.Windows.FrameworkElement)pickerPopup.Child;
+        pickerPopup.Child = null;
+        var pickerHost = new System.Windows.Controls.Border { DataContext = uiVm, Child = pickerContent, Background = System.Windows.Media.Brushes.Black };
+        pickerHost.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        pickerHost.Arrange(new System.Windows.Rect(pickerHost.DesiredSize));
+        await Idle();
+        var pickerButtons = FindAll<System.Windows.Controls.Button>(pickerHost);
+        var hour15 = pickerButtons.FirstOrDefault(b => b.Content as string == "15" && (b.CommandParameter as string) == "15");
+        hour15?.Command.Execute(hour15.CommandParameter);
+        Check(pickerButtons.Count == 24 + 4 + 1 && uiVm.NewTaskTime == "15:00",
+            $"ui: time picker shows 24 hours, 4 minute steps and clear; the hour button is wired ({pickerButtons.Count} buttons, time '{uiVm.NewTaskTime}')");
+        Shot(pickerHost, "timepicker");
+        uiVm.ClearTimeCommand.Execute(null);
+        pickerHost.Child = null;
+        pickerPopup.Child = pickerContent;
+
         // Düzenleyici en dolu hâliyle (seçili günler + 3 alt görev + hata metni) kaydırma çubuğu olmadan pencereye sığmalı:
         // varsayılan boyut %100 ve %85, ayrıca en küçük pencere (900x600) %100.
         var (startWidth, startHeight, startScale) = (win.Width, win.Height, uiVm.SelectedScaleOption);

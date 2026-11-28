@@ -19,7 +19,6 @@ public sealed partial class MainViewModel
     /// <summary>Tamamla/geri al sonrası satırlar kayar; bu süre içindeki ikinci tıklama yok sayılır.</summary>
     private const long ListMoveGuardMs = 350;
 
-    private int _nextTaskNumber = 1;
 
     private long _lastListMoveTick = long.MinValue / 2;
 
@@ -80,7 +79,7 @@ public sealed partial class MainViewModel
 
         var task = new CyberTask
         {
-            Number = _nextTaskNumber++,
+            Number = NextTaskNumber(),
             Title = title.Length > MaxTitleLength ? title[..MaxTitleLength] : title,
             Category = category.Length == 0 ? null : (category.Length > MaxCategoryLength ? category[..MaxCategoryLength] : category),
             Priority = parsed.Priority ?? SelectedPriorityOption?.Value ?? TaskPriority.Active,
@@ -292,6 +291,12 @@ public sealed partial class MainViewModel
                 return;
             }
 
+            // Bildirimdeki "GERİ AL" sırasız çalışabilir: numara bu arada yeni bir göreve verildiyse yenisini al.
+            if (IsNumberInUse(task.Number))
+            {
+                task.Number = NextTaskNumber();
+            }
+
             list.Insert(Math.Min(index, list.Count), task);
             OnTasksChanged(TaskChange.Membership);
             await SaveAsync();
@@ -463,6 +468,29 @@ public sealed partial class MainViewModel
 
     private double NextSortOrder() => ActiveTasks.Count == 0 ? 0 : ActiveTasks.Max(static t => t.SortOrder) + 1;
 
+    /// <summary>
+    /// Sıradaki görev numarası: listedeki (aktif + tamamlanan) en büyük numara + 1. Saklanan bir sayaç değil; silinen
+    /// görevlerin numarası geri kullanılır ve liste boşken #001 olur. Görevlerin kimliği Number değil Id'dir.
+    /// </summary>
+    private int NextTaskNumber()
+    {
+        int max = 0;
+        foreach (var task in ActiveTasks)
+        {
+            max = Math.Max(max, task.Number);
+        }
+
+        foreach (var task in CompletedTasks)
+        {
+            max = Math.Max(max, task.Number);
+        }
+
+        return max + 1;
+    }
+
+    private bool IsNumberInUse(int number) =>
+        ActiveTasks.Any(t => t.Number == number) || CompletedTasks.Any(t => t.Number == number);
+
     /// <summary>İlerleme çubuğuna tıklanınca çağrılır. %5 adımlara yuvarlar. Alt görev varsa yok sayılır.</summary>
     public async Task SetTaskProgressAsync(CyberTask task, double percent)
     {
@@ -539,7 +567,7 @@ public sealed partial class MainViewModel
         return new CyberTask
         {
             SeriesId = source.SeriesId,
-            Number = _nextTaskNumber++,
+            Number = NextTaskNumber(),
             Title = source.Title,
             Category = source.Category,
             Notes = source.Notes,

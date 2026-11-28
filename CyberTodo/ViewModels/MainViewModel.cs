@@ -229,7 +229,6 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private void ApplyData(CyberData data, DateTime now)
     {
-        _nextTaskNumber = data.NextTaskNumber;
         _archiveSummary = data.Archive;
         OnPropertyChanged(nameof(ArchiveText));
 

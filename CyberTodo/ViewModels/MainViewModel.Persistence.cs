@@ -108,7 +108,7 @@ public sealed partial class MainViewModel
 
     private CyberData CreateSnapshot() => new()
     {
-        NextTaskNumber = _nextTaskNumber,
+        NextTaskNumber = NextTaskNumber(), // yalnızca eski sürümlerle uyumluluk için yazılır; okurken kullanılmaz
         Settings = _settings,
         Templates = [.. Templates],
         Tasks = [.. ActiveTasks, .. CompletedTasks],

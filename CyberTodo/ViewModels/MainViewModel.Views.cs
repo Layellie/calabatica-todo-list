@@ -248,6 +248,8 @@ public sealed partial class MainViewModel
         {
             task.DueText = string.Empty;
             task.DueState = DueState.None;
+            task.OverdueText = string.Empty;
+            task.IsOverdue = false;
             return;
         }
 
@@ -256,6 +258,8 @@ public sealed partial class MainViewModel
         task.DueState = GetEffectiveDue(task) < now ? DueState.Overdue
             : dueDate == DateOnly.FromDateTime(now) ? DueState.Today
             : DueState.Upcoming;
+        task.IsOverdue = task.DueState == DueState.Overdue && !task.IsCompleted;
+        task.OverdueText = task.IsOverdue ? FormatOverdue(task, now) : string.Empty;
     }
 
     /// <summary>"BUGÜN 14:00", "YARIN", "24 KAS", "24 KAS 2027" (dile göre).</summary>

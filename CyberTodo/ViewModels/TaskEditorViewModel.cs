@@ -457,6 +457,14 @@ public sealed partial class TaskEditorViewModel : ObservableObject
             Target.SnoozedUntil = null; // eski zamana göre ertelenmişti
         }
 
+        // Tarih, saat ya da tekrar elle değiştirildiyse bu artık yeni plandır; erteleme öncesi plan unutulur.
+        if (values.DueAt != Target.DueAt || values.HasDueTime != Target.HasDueTime
+            || values.Recurrence != Target.Recurrence || values.RepeatDays != Target.RepeatDays)
+        {
+            Target.PostponedFromDueAt = null;
+            Target.PostponedFromHadTime = false;
+        }
+
         string category = Category.Trim();
         string notes = Notes.Trim();
         Target.Title = values.Title.Length > MaxTitleLength ? values.Title[..MaxTitleLength] : values.Title;

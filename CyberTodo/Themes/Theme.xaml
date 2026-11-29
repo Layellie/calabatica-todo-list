@@ -133,7 +133,7 @@
     <Style x:Key="TabButton" TargetType="Button" BasedOn="{StaticResource ChamferButton}">
         <Setter Property="Background" Value="{StaticResource PanelBrush}" />
         <Setter Property="FontSize" Value="15" />
-        <Setter Property="Padding" Value="13,8" />
+        <Setter Property="Padding" Value="9,8" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Margin" Value="0,0,6,0" />
     </Style>

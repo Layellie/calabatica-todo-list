@@ -27,11 +27,15 @@ internal sealed record TaskMemento(
     int? ReminderMinutesBefore,
     bool ReminderFired,
     double Progress,
+    DateTime? SnoozedUntil,
+    DateTime? PostponedFromDueAt,
+    bool PostponedFromHadTime,
     IReadOnlyList<(string Title, bool IsDone)> Subtasks)
 {
     public static TaskMemento Capture(CyberTask task) => new(
         task.Title, task.Notes, task.Category, task.EstimatedHours, task.Priority, task.DueAt, task.HasDueTime,
         task.Recurrence, task.RepeatDays, task.ReminderMinutesBefore, task.ReminderFired, task.Progress,
+        task.SnoozedUntil, task.PostponedFromDueAt, task.PostponedFromHadTime,
         [.. task.Subtasks.Select(static s => (s.Title, s.IsDone))]);
 
     public void ApplyTo(CyberTask task)
@@ -48,6 +52,9 @@ internal sealed record TaskMemento(
         task.ReminderMinutesBefore = ReminderMinutesBefore;
         task.ReminderFired = ReminderFired;
         task.Progress = Progress;
+        task.SnoozedUntil = SnoozedUntil;
+        task.PostponedFromDueAt = PostponedFromDueAt;
+        task.PostponedFromHadTime = PostponedFromHadTime;
         task.Subtasks.Clear();
         foreach (var (title, isDone) in Subtasks)
         {

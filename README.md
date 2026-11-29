@@ -28,6 +28,7 @@
 - Natural-language quick add: `Write report #work @tomorrow @14:00 ! *weekly ~2`
 - One-click scheduling when adding: today, tomorrow, every day, weekdays or weekend, plus a time picker (typed commands take priority)
 - Task numbers continue from the highest existing task, so an emptied list starts at #001 again
+- Overdue tasks show how late they are and ask "Done?" inside the row: complete, postpone by 1 hour or move to tomorrow (a recurring task keeps its planned schedule)
 - Priorities, categories, due dates and times, notes, subtasks with automatic progress
 - Repeat daily, weekly, monthly or on **selected weekdays** (e.g. Mon/Wed/Fri, weekdays, weekend)
 - Reminders (on time, 15 min, 1 h or 1 day before) with snooze (10 min / 1 h); a new task given a time reminds you on time unless you switch it off, and a Windows notification appears whenever the window is not in front

@@ -12,7 +12,7 @@ public sealed partial class MainViewModel
 {
     private readonly DispatcherTimer _clock;
 
-    private int _lastClockMinute = -1;
+    private long _lastClockMinute = -1;
 
     private DateOnly _viewsDay;
 
@@ -31,9 +31,11 @@ public sealed partial class MainViewModel
 
         CheckReminders(now);
 
-        if (now.Minute != _lastClockMinute)
+        // Dakikanın numarası değil tam damgası: uykudan tam 1 saat sonra aynı dakikada uyanınca da güncellensin.
+        long minuteStamp = now.Ticks / TimeSpan.TicksPerMinute;
+        if (minuteStamp != _lastClockMinute)
         {
-            _lastClockMinute = now.Minute;
+            _lastClockMinute = minuteStamp;
             RefreshTimeDependentState(now);
         }
 

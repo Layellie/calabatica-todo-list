@@ -114,7 +114,8 @@
                 </StackPanel>
 
                 <!-- Meta satırı: kategori, son tarih, tekrar, alt görev sayacı (boş olanlar gizli) -->
-                <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal">
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3">
+                <WrapPanel Orientation="Horizontal">
                     <Border x:Name="CategoryChip" Margin="0,6,10,0" Padding="7,1" BorderThickness="1" BorderBrush="{DynamicResource CyanDimBrush}">
                         <TextBlock FontSize="12" Foreground="{DynamicResource AxisTextBrush}">
                             <Run Text="#" /><Run Text="{Binding Category, Mode=OneWay}" />
@@ -123,6 +124,8 @@
                     <TextBlock x:Name="DueChip" Margin="0,6,10,0" FontSize="13" Foreground="{DynamicResource AxisTextBrush}">
                         <Run Text="⏱ " /><Run Text="{Binding DueText, Mode=OneWay}" />
                     </TextBlock>
+                    <TextBlock x:Name="OverdueChip" Margin="0,6,10,0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource RedBrush}"
+                               Text="{Binding OverdueText}" Visibility="Collapsed" />
                     <TextBlock x:Name="RecurChip" Margin="0,6,10,0" FontSize="13" Foreground="{DynamicResource AxisTextBrush}">
                         <Run Text="↻ " /><Run Text="{Binding RecurrenceText, Mode=OneWay}" />
                     </TextBlock>
@@ -145,6 +148,18 @@
                         </TextBlock>
                     </Button>
                 </WrapPanel>
+
+                    <!-- Saati geçen görev: açılır pencere yok, soru satırın içinde; hiçbir şey kendiliğinden tamamlanmaz -->
+                    <WrapPanel x:Name="OverduePrompt" Margin="0,8,0,0" Visibility="Collapsed">
+                        <TextBlock Margin="0,0,10,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource RedBrush}" Text="{loc:Tr Overdue_Question}" />
+                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Overdue_Done}"
+                                Command="{Binding DataContext.CompleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Overdue_PlusHour}"
+                                Command="{Binding DataContext.PostponeHourCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <Button Style="{StaticResource SmallButton}" Content="{loc:Tr Quick_Tomorrow}"
+                                Command="{Binding DataContext.PostponeTomorrowCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                    </WrapPanel>
+                </StackPanel>
 
                 <Grid Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
@@ -205,6 +220,10 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Recurrence}" Value="None">
                     <Setter TargetName="RecurChip" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                    <Setter TargetName="OverdueChip" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="OverduePrompt" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding ReminderFired}" Value="False">
                     <Setter TargetName="ReminderChip" Property="Visibility" Value="Visible" />
@@ -565,81 +584,88 @@
                                         Content="{loc:Tr Add_Button}" Command="{Binding AddTaskCommand}" />
 
                                 <!-- "Ne zaman" çipleri: bugün / yarın / her gün / hafta içi / hafta sonu. Satıra yazılan @ ve * komutları önce gelir. -->
-                                <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,10,0,0">
+                                <StackPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="0,10,0,0">
                                     <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Add_WhenLabel}" />
                                     <ListBox x:Name="WhenList" Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Add_WhenLabel}"
                                              ItemsSource="{Binding WhenOptions}" SelectedItem="{Binding SelectedWhenOption}" />
 
-                                    <!-- Saat verilince: hatırlatıcı (varsayılan "zamanında", kapatılabilir) -->
-                                    <StackPanel x:Name="QuickReminderPanel" Margin="0,6,0,0">
-                                        <StackPanel.Visibility>
-                                            <Binding Path="ShowQuickReminder">
-                                                <Binding.Converter>
-                                                    <BooleanToVisibilityConverter />
-                                                </Binding.Converter>
-                                            </Binding>
-                                        </StackPanel.Visibility>
-                                        <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Field_Reminder}" />
-                                        <ListBox Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Field_Reminder}"
-                                                 ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding SelectedQuickReminder}" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Saat: elle yaz (14:30 ya da 14) veya ⏱ ile seçiciyi aç -->
-                                <StackPanel Grid.Row="2" Grid.Column="3" Margin="12,10,0,0">
-                                    <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBox x:Name="TaskTimeBox" Width="86" Height="26" Padding="6,2" VerticalContentAlignment="Center"
-                                                 Style="{StaticResource NeonTextBox}" MaxLength="5" HorizontalContentAlignment="Center"
-                                                 Tag="{loc:Tr Add_TimeHint}" AutomationProperties.Name="{loc:Tr Time_Hour}"
-                                                 Text="{Binding NewTaskTime, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button x:Name="TimePickerButton" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource SmallButton}" Content="▾"
-                                                AutomationProperties.Name="{loc:Tr Tip_PickTime}" ToolTip="{loc:Tr Tip_PickTime}"
-                                                Command="{Binding ToggleTimePickerCommand}" />
-                                    </StackPanel>
-                                    <Popup x:Name="TimePickerPopup" PlacementTarget="{Binding ElementName=TimePickerButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
-                                           IsOpen="{Binding IsTimePickerOpen, Mode=TwoWay}">
-                                        <Border Margin="0,6,0,0" Padding="12" BorderThickness="1.5" Background="{StaticResource PanelBrush}"
-                                                BorderBrush="{DynamicResource CyanBrush}">
-                                            <Border.LayoutTransform>
-                                                <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
-                                            </Border.LayoutTransform>
-                                            <StackPanel Width="318">
-                                                <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
-                                                <ItemsControl Focusable="False" ItemsSource="{Binding HourOptions}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <UniformGrid Columns="6" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Button Margin="0,0,5,5" Style="{StaticResource SmallButton}" Content="{Binding}"
-                                                                    Command="{Binding DataContext.PickHourCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                    CommandParameter="{Binding}" />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Margin="0,6,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Minute}" />
-                                                <ItemsControl Focusable="False" ItemsSource="{Binding MinuteOptions}">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <UniformGrid Columns="4" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Button Margin="0,0,5,0" Style="{StaticResource SmallButton}" Content="{Binding}"
-                                                                    Command="{Binding DataContext.PickMinuteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                    CommandParameter="{Binding}" />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <Button Margin="0,10,0,0" HorizontalAlignment="Right" Style="{StaticResource SmallButton}"
-                                                        Content="{loc:Tr Quick_Clear}" Command="{Binding ClearTimeCommand}" />
+                                    <!-- İkinci satır: saat; saat verilince yanında hatırlatıcı -->
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <!-- Saat: elle yaz (14:30 ya da 14) veya ⏱ ile seçiciyi aç -->
+                                        <StackPanel>
+                                            <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox x:Name="TaskTimeBox" Width="86" Height="26" Padding="6,2" VerticalContentAlignment="Center"
+                                                         Style="{StaticResource NeonTextBox}" MaxLength="5" HorizontalContentAlignment="Center"
+                                                         Tag="{loc:Tr Add_TimeHint}" AutomationProperties.Name="{loc:Tr Time_Hour}"
+                                                         Text="{Binding NewTaskTime, UpdateSourceTrigger=PropertyChanged}" />
+                                                <Button x:Name="TimePickerButton" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource SmallButton}" Content="▾"
+                                                        AutomationProperties.Name="{loc:Tr Tip_PickTime}" ToolTip="{loc:Tr Tip_PickTime}"
+                                                        Command="{Binding ToggleTimePickerCommand}" />
                                             </StackPanel>
-                                        </Border>
-                                    </Popup>
+                                            <Popup x:Name="TimePickerPopup" PlacementTarget="{Binding ElementName=TimePickerButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                                                   IsOpen="{Binding IsTimePickerOpen, Mode=TwoWay}">
+                                                <Border Margin="0,6,0,0" Padding="12" BorderThickness="1.5" Background="{StaticResource PanelBrush}"
+                                                        BorderBrush="{DynamicResource CyanBrush}">
+                                                    <Border.LayoutTransform>
+                                                        <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}" />
+                                                    </Border.LayoutTransform>
+                                                    <StackPanel Width="318">
+                                                        <TextBlock Margin="0,0,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Hour}" />
+                                                        <ItemsControl Focusable="False" ItemsSource="{Binding HourOptions}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="6" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Button Margin="0,0,5,5" Style="{StaticResource SmallButton}" Content="{Binding}"
+                                                                            Command="{Binding DataContext.PickHourCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                            CommandParameter="{Binding}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <TextBlock Margin="0,6,0,6" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Time_Minute}" />
+                                                        <ItemsControl Focusable="False" ItemsSource="{Binding MinuteOptions}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <UniformGrid Columns="4" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Button Margin="0,0,5,0" Style="{StaticResource SmallButton}" Content="{Binding}"
+                                                                            Command="{Binding DataContext.PickMinuteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                            CommandParameter="{Binding}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                        <Button Margin="0,10,0,0" HorizontalAlignment="Right" Style="{StaticResource SmallButton}"
+                                                                Content="{loc:Tr Quick_Clear}" Command="{Binding ClearTimeCommand}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Popup>
+                                        </StackPanel>
+
+                                        <!-- Saat verilince: hatırlatıcı (varsayılan "zamanında", kapatılabilir) -->
+                                        <StackPanel x:Name="QuickReminderPanel" Grid.Column="1" Margin="18,0,0,0">
+                                            <StackPanel.Visibility>
+                                                <Binding Path="ShowQuickReminder">
+                                                    <Binding.Converter>
+                                                        <BooleanToVisibilityConverter />
+                                                    </Binding.Converter>
+                                                </Binding>
+                                            </StackPanel.Visibility>
+                                            <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Field_Reminder}" />
+                                            <ListBox Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Field_Reminder}"
+                                                     ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding SelectedQuickReminder}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </StackPanel>
 
                                 <!-- Hızlı ekleme komutlarının ve panel seçiminin canlı önizlemesi -->
@@ -842,7 +868,7 @@
 
                                 <Grid>
                                     <Rectangle Height="1" VerticalAlignment="Bottom" Fill="{DynamicResource CyanDimBrush}" />
-                                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <WrapPanel x:Name="ChartTabs" Orientation="Horizontal" Margin="0,0,0,6">
                                         <Button Content="{loc:Tr Tab_30}" Command="{Binding ShowLast30DaysCommand}">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource TabButton}">

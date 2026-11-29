@@ -200,7 +200,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         ReadStartupState();
 
-        _lastClockMinute = now.Minute;
+        _lastClockMinute = now.Ticks / TimeSpan.TicksPerMinute;
         _viewsDay = DateOnly.FromDateTime(now); // görünümler az önce bu gün için kuruldu
         _clock.Start();
         CheckReminders(now); // uygulama kapalıyken kaçırılan hatırlatmalar hemen gösterilir

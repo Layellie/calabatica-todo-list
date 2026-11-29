@@ -28,6 +28,20 @@ public sealed partial class MainViewModel
     [ObservableProperty]
     private bool _isTimePickerOpen;
 
+    public IReadOnlyList<LocalizedOption<int?>> ReminderOptions => OptionSets.Reminders;
+
+    /// <summary>Saat verilen yeni görevin hatırlatıcısı. Varsayılan "zamanında": saat veren kullanıcı haber bekler.</summary>
+    [ObservableProperty]
+    private LocalizedOption<int?> _selectedQuickReminder = DefaultQuickReminder;
+
+    /// <summary>Hatırlatıcı seçimi yalnızca saat verildiğinde (kutudan ya da satırdaki "@14:00") gösterilir.</summary>
+    [ObservableProperty]
+    private bool _showQuickReminder;
+
+    private static LocalizedOption<int?> DefaultQuickReminder => OptionSets.Find(OptionSets.Reminders, 0);
+
+    partial void OnSelectedQuickReminderChanged(LocalizedOption<int?> value) => UpdateQuickAddPreview();
+
     partial void OnSelectedWhenOptionChanged(LocalizedOption<QuickWhen> value) => UpdateQuickAddPreview();
 
     partial void OnNewTaskTimeChanged(string value) => UpdateQuickAddPreview();
@@ -68,6 +82,7 @@ public sealed partial class MainViewModel
     {
         SelectedWhenOption = OptionSets.QuickWhens[0];
         NewTaskTime = string.Empty;
+        SelectedQuickReminder = DefaultQuickReminder;
         IsTimePickerOpen = false;
     }
 

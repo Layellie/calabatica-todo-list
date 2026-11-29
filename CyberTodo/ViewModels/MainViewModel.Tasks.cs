@@ -89,9 +89,13 @@ public sealed partial class MainViewModel
             HasDueTime = parsed.DueTime is not null,
             Recurrence = parsed.Recurrence ?? Recurrence.None,
             RepeatDays = parsed.RepeatDays,
+            ReminderMinutesBefore = parsed.DueTime is null ? null : SelectedQuickReminder?.Value,
             CreatedAt = Now,
             SortOrder = NextSortOrder(),
         };
+
+        // Saati çoktan geçmiş bir görev eklenir eklenmez çalmasın (öncesinden haber süresi başlamış ama saati gelmemişse çalar).
+        task.ReminderFired = task.ReminderMinutesBefore is not null && task.DueAt <= Now;
 
         UpdateDerivedState(task, Now);
         ActiveTasks.Add(task);
@@ -518,10 +522,12 @@ public sealed partial class MainViewModel
     {
         if (!TryParseQuickAdd(out var parsed))
         {
+            ShowQuickReminder = false;
             QuickAddPreview = _loc["Err_Time"];
             return;
         }
 
+        ShowQuickReminder = parsed.DueTime is not null;
         if (!parsed.HasTokens)
         {
             QuickAddPreview = string.Empty;
@@ -552,6 +558,11 @@ public sealed partial class MainViewModel
         if (parsed.Hours is { } hours)
         {
             parts.Add($"~{InputParsing.FormatHours(hours)} {_loc["Unit_Hours"]}");
+        }
+
+        if (parsed.DueTime is not null && SelectedQuickReminder is { Value: not null } reminder)
+        {
+            parts.Add("⏰ " + reminder.Label);
         }
 
         QuickAddPreview = _loc["Preview_Prefix"] + string.Join("  ·  ", parts);

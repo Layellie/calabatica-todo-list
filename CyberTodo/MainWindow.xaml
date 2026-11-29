@@ -569,6 +569,20 @@
                                     <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Add_WhenLabel}" />
                                     <ListBox x:Name="WhenList" Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Add_WhenLabel}"
                                              ItemsSource="{Binding WhenOptions}" SelectedItem="{Binding SelectedWhenOption}" />
+
+                                    <!-- Saat verilince: hatırlatıcı (varsayılan "zamanında", kapatılabilir) -->
+                                    <StackPanel x:Name="QuickReminderPanel" Margin="0,6,0,0">
+                                        <StackPanel.Visibility>
+                                            <Binding Path="ShowQuickReminder">
+                                                <Binding.Converter>
+                                                    <BooleanToVisibilityConverter />
+                                                </Binding.Converter>
+                                            </Binding>
+                                        </StackPanel.Visibility>
+                                        <TextBlock Margin="0,0,0,5" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Text="{loc:Tr Field_Reminder}" />
+                                        <ListBox Style="{StaticResource ChipList}" AutomationProperties.Name="{loc:Tr Field_Reminder}"
+                                                 ItemsSource="{Binding ReminderOptions}" SelectedItem="{Binding SelectedQuickReminder}" />
+                                    </StackPanel>
                                 </StackPanel>
 
                                 <!-- Saat: elle yaz (14:30 ya da 14) veya ⏱ ile seçiciyi aç -->

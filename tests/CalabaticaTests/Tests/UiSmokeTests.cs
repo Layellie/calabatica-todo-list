@@ -101,6 +101,16 @@ internal static class UiSmokeTests
         uiVm.EditTaskCommand.Execute(uiVm.ActiveTasks[1]); await Idle(); Shot(winRoot, "editor");
         uiVm.CancelEditCommand.Execute(null);
 
+        // Saat verilince hatırlatıcı satırı görünür (ekran görüntüsü: panelin en dolu hâli)
+        uiVm.NewTaskTime = "14:00";
+        await Idle();
+        var quickReminder = (System.Windows.FrameworkElement)win.FindName("QuickReminderPanel");
+        Check(quickReminder.IsVisible && quickReminder.ActualHeight > 0, "ui: the reminder row appears in the new task panel once a time is set");
+        Shot(winRoot, "main-with-time");
+        uiVm.NewTaskTime = "";
+        await Idle();
+        Check(!quickReminder.IsVisible, "ui: the reminder row hides again without a time");
+
         // Saat seçici: Popup ayrı bir pencere açtığı için ekranda AÇILMAZ; içeriği sökülüp ekran dışında yerleştirilir.
         var pickerPopup = (System.Windows.Controls.Primitives.Popup)win.FindName("TimePickerPopup");
         var pickerContent = (System.Windows.FrameworkElement)pickerPopup.Child;

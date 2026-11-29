@@ -285,6 +285,33 @@ public sealed partial class TaskEditorViewModel : ObservableObject
 
     private readonly TimeProvider _time;
 
+    private bool _reminderChosenByUser;
+
+    private bool _settingReminderAutomatically;
+
+    // Saati olmayan bir göreve saat yazılınca hatırlatıcı "zamanında" olur; saat silinirse eski hâline döner.
+    // Kullanıcı hatırlatıcıyı kendisi seçtiyse ya da görevin zaten saati varsa (mevcut görevler değişmez) dokunulmaz.
+    partial void OnDueTimeTextChanged(string value)
+    {
+        if (_reminderChosenByUser || Target.HasDueTime)
+        {
+            return;
+        }
+
+        int? wanted = InputParsing.TryParseTime(value, out _) ? 0 : Target.ReminderMinutesBefore;
+        _settingReminderAutomatically = true;
+        SelectedReminder = OptionSets.Find(OptionSets.Reminders, wanted);
+        _settingReminderAutomatically = false;
+    }
+
+    partial void OnSelectedReminderChanged(LocalizedOption<int?> value)
+    {
+        if (!_settingReminderAutomatically)
+        {
+            _reminderChosenByUser = true;
+        }
+    }
+
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     public string Heading => $"{Localizer.Instance["Edit_Title"]} {Target.Code}";

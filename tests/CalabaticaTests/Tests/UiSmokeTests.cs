@@ -103,13 +103,17 @@ internal static class UiSmokeTests
 
         // %100 ölçekte varsayılan pencerede "ne zaman" çipleri ve grafik sekmeleri tek satırda kalmalı;
         // saati geçmiş görevde satır içi "Yaptın mı?" sorusu ve düğmeleri görünmeli.
+        // Küçük ekranlı makinede (CI: 1044x788) Windows pencereyi kısar; yerleşim bu yüzden içerik kökünde sabitlenir.
         var scaleBefore = uiVm.SelectedScaleOption;
         uiVm.SelectedScaleOption = uiVm.ScaleOptions.First(o => o.Value == 1.0);
+        var contentRoot = winRoot0();
+        (contentRoot.Width, contentRoot.Height) = (1440, 860);
         await Idle();
         var whenList = (System.Windows.FrameworkElement)win.FindName("WhenList");
         var chartTabs = (System.Windows.Controls.WrapPanel)win.FindName("ChartTabs");
         int tabRows = chartTabs.Children.OfType<System.Windows.FrameworkElement>().Select(c => Math.Round(c.TranslatePoint(new System.Windows.Point(0, 0), chartTabs).Y)).Distinct().Count();
-        Check(whenList.ActualHeight < 34 && tabRows == 1, $"ui: at 100 % the 'when' chips and chart tabs stay on one line (chips height {whenList.ActualHeight:0}, tab rows {tabRows})");
+        Check(contentRoot.ActualWidth == 1440 && whenList.ActualHeight < 34 && tabRows == 1,
+            $"ui: at 100 % the 'when' chips and chart tabs stay on one line (layout width {contentRoot.ActualWidth:0}, chips height {whenList.ActualHeight:0}, tab rows {tabRows})");
 
         uiClock.Advance(TimeSpan.FromHours(7)); // 17:00'lik görev geçti
         uiVm.Tick();
@@ -123,6 +127,7 @@ internal static class UiSmokeTests
         Shot(winRoot, "main-overdue");
         uiClock.Advance(TimeSpan.FromHours(-7));
         uiVm.Tick();
+        (contentRoot.Width, contentRoot.Height) = (double.NaN, double.NaN);
         uiVm.SelectedScaleOption = scaleBefore;
         await Idle();
 

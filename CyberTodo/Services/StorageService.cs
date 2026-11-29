@@ -365,6 +365,7 @@ public sealed class StorageService
         if (task.DueAt is null)
         {
             task.HasDueTime = false;
+            task.PostponedFromDueAt = null;
         }
 
         // Gün seçilmemiş "seçili günler" tekrarı anlamsız → tekrarsız kabul et.

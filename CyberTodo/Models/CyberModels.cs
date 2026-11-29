@@ -333,6 +333,15 @@ public sealed partial class CyberTask : ObservableObject
     [ObservableProperty]
     private DateTime? _snoozedUntil;
 
+    /// <summary>
+    /// Tekrarlayan görevin bu kopyası ertelendiyse ASIL planlanan zaman (null = ertelenmedi). Sıradaki kopya, takvim
+    /// tahmini ve alışkanlık serisi bundan hesaplanır; böylece erteleme tekrar planını kaydırmaz.
+    /// </summary>
+    public DateTime? PostponedFromDueAt { get; set; }
+
+    /// <summary>Asıl planda saat var mıydı (<see cref="PostponedFromDueAt"/> ile birlikte anlamlı).</summary>
+    public bool PostponedFromHadTime { get; set; }
+
     /// <summary>Tekrarlayan görev tamamlanınca üretilen sonraki kopya; geri alınırsa o kopya da kaldırılır.</summary>
     public Guid? SpawnedNextId { get; set; }
 
@@ -383,6 +392,16 @@ public sealed partial class CyberTask : ObservableObject
     [ObservableProperty]
     [property: JsonIgnore]
     private DueState _dueState;
+
+    /// <summary>"GEÇTİ (1 sa 10 dk)"; gecikmemişse boş.</summary>
+    [ObservableProperty]
+    [property: JsonIgnore]
+    private string _overdueText = string.Empty;
+
+    /// <summary>Satırda "Yaptın mı?" sorusu gösterilir.</summary>
+    [ObservableProperty]
+    [property: JsonIgnore]
+    private bool _isOverdue;
 
     [ObservableProperty]
     [property: JsonIgnore]

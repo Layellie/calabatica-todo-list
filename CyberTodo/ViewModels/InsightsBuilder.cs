@@ -180,7 +180,7 @@ public static class InsightsBuilder
     {
         var culture = loc.Culture;
         var doneDates = done
-            .Select(static t => DateOnly.FromDateTime(t.DueAt ?? t.CompletedAt ?? t.CreatedAt))
+            .Select(static t => DateOnly.FromDateTime(t.PostponedFromDueAt ?? t.DueAt ?? t.CompletedAt ?? t.CreatedAt))
             .ToHashSet();
 
         var start = DateOnly.FromDateTime(done.Select(static t => t.CreatedAt).Append(current.CreatedAt).Min());
@@ -212,7 +212,7 @@ public static class InsightsBuilder
     /// <summary>Bir günün bu tekrar kuralına göre planlı olup olmadığı (haftalık/aylık için çapa = son tarih ya da oluşturma günü).</summary>
     private static Func<DateOnly, bool> ScheduleOf(CyberTask current)
     {
-        var anchor = current.DueAt ?? current.CreatedAt;
+        var anchor = current.PostponedFromDueAt ?? current.DueAt ?? current.CreatedAt;
         return date => current.Recurrence switch
         {
             Recurrence.Daily => true,
@@ -431,7 +431,14 @@ public static class InsightsBuilder
                 continue;
             }
 
-            var next = due;
+            // İleri tarih tahmini asıl plandan: ertelenmiş kopya gelecekteki günleri/saatleri kaydırmaz.
+            var next = task.PostponedFromDueAt ?? due;
+            if (task.PostponedFromDueAt is { } planned)
+            {
+                time = task.PostponedFromHadTime ? TimeOnly.FromDateTime(planned) : null;
+                timeText = time?.ToString("HH:mm", CultureInfo.InvariantCulture) ?? string.Empty;
+            }
+
             for (int guard = 0; guard < 60; guard++)
             {
                 next = RecurrenceRules.Advance(next, task.Recurrence, task.RepeatDays);

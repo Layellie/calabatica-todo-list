@@ -570,11 +570,13 @@ public sealed partial class MainViewModel
 
     private CyberTask CreateNextOccurrence(CyberTask source, DateTime now)
     {
-        var basis = source.DueAt ?? now.Date;
+        // Ertelenmiş kopyada asıl plan esas alınır: erteleme tekrar saatini/gününü kalıcı olarak kaydırmasın.
+        var basis = source.PostponedFromDueAt ?? source.DueAt ?? now.Date;
+        bool plannedHasTime = source.PostponedFromDueAt is null ? source.HasDueTime : source.PostponedFromHadTime;
         var next = RecurrenceRules.Advance(basis, source.Recurrence, source.RepeatDays);
 
         // Gecikmiş bir tekrarı tamamlamak, geçmiş tarihli yeni bir gecikmiş görev üretmesin.
-        var probe = new CyberTask { DueAt = next, HasDueTime = source.HasDueTime };
+        var probe = new CyberTask { DueAt = next, HasDueTime = plannedHasTime };
         for (int guard = 0; guard < 1000 && GetEffectiveDue(probe) < now; guard++)
         {
             next = RecurrenceRules.Advance(next, source.Recurrence, source.RepeatDays);
@@ -592,7 +594,7 @@ public sealed partial class MainViewModel
             Priority = source.Priority,
             EstimatedHours = source.EstimatedHours,
             DueAt = next,
-            HasDueTime = source.HasDueTime,
+            HasDueTime = plannedHasTime,
             Recurrence = source.Recurrence,
             RepeatDays = source.RepeatDays,
             ReminderMinutesBefore = source.ReminderMinutesBefore,

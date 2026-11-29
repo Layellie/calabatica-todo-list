@@ -247,8 +247,8 @@ public partial class MainWindow : Window
     // ───────────────────────────── Bildirim / URL ─────────────────────────────
 
     /// <summary>
-    /// Hatırlatma / odak bitti: ses (ayar açıksa); pencere gizli/küçültülmüşse Windows bildirimi,
-    /// açık ama arka plandaysa görev çubuğu yanıp söner.
+    /// Hatırlatma / odak bitti: ses (ayar açıksa); pencere önde değilse (gizli, küçültülmüş ya da başka uygulamanın
+    /// arkasında) Windows bildirimi, görev çubuğu düğmesi varsa ayrıca yanıp söner (<see cref="AttentionPolicy"/>).
     /// </summary>
     private void OnAttentionRequested(object? sender, string message)
     {
@@ -257,11 +257,13 @@ public partial class MainWindow : Window
             SystemSounds.Exclamation.Play();
         }
 
-        if (!IsVisible || WindowState == WindowState.Minimized)
+        var (notify, flash) = AttentionPolicy.Decide(IsVisible, WindowState == WindowState.Minimized, IsActive);
+        if (notify)
         {
             _tray?.Notify(message);
         }
-        else if (!IsActive)
+
+        if (flash)
         {
             NativeMethods.FlashUntilForeground(new WindowInteropHelper(this).Handle);
         }

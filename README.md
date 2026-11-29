@@ -30,7 +30,7 @@
 - Task numbers continue from the highest existing task, so an emptied list starts at #001 again
 - Priorities, categories, due dates and times, notes, subtasks with automatic progress
 - Repeat daily, weekly, monthly or on **selected weekdays** (e.g. Mon/Wed/Fri, weekdays, weekend)
-- Reminders (on time, 15 min, 1 h or 1 day before) with snooze (10 min / 1 h)
+- Reminders (on time, 15 min, 1 h or 1 day before) with snooze (10 min / 1 h); a new task given a time reminds you on time unless you switch it off, and a Windows notification appears whenever the window is not in front
 - Search, smart lists (Today / Upcoming / Overdue), category filters and **saved views** (one click restores search + category + list)
 - Sort by creation, due date or priority, or reorder by **drag and drop**
 - Templates: save the visible tasks as a reusable set

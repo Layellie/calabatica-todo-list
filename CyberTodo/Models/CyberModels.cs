@@ -507,6 +507,9 @@ public sealed class AppSettings
     /// <summary>Mola bitince aynı görevde yeni odak otomatik başlasın.</summary>
     public bool AutoStartNextFocus { get; set; }
 
+    /// <summary>"Tamamlananlar" bölümü açık mı. Varsayılan kapalı: aktif listenin yerini kaplamasın.</summary>
+    public bool ShowCompletedTasks { get; set; }
+
     /// <summary>İlk açılış rehberi gösterildi/kapatıldı.</summary>
     public bool OnboardingDone { get; set; }
 

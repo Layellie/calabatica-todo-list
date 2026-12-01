@@ -792,15 +792,45 @@
                         </Grid>
 
                         <!-- Tamamlananlar -->
-                        <StackPanel Grid.Row="4" Margin="0,10,0,12">
-                            <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource GreyBrush}">
-                                <Run Text="{loc:Tr Completed_Header}" /><Run Text="{Binding CompletedTasks.Count, Mode=OneWay, StringFormat=' [{0}]'}" />
-                            </TextBlock>
-                            <Rectangle Height="1" Margin="0,8,0,0" Fill="{StaticResource DividerBrush}" />
+                        <!-- Tamamlananlar: katlanır başlık. Varsayılan kapalı, böylece aktif liste bütün boşluğu alır. -->
+                        <StackPanel Grid.Row="4" Margin="0,8,0,4">
+                            <Button x:Name="CompletedHeader" HorizontalAlignment="Stretch" Background="Transparent" Cursor="Hand"
+                                    AutomationProperties.Name="{loc:Tr Completed_Header}" Command="{Binding ToggleCompletedSectionCommand}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" Padding="0,2">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <TextBlock FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource GreyBrush}">
+                                    <Run>
+                                        <Run.Style>
+                                            <Style TargetType="Run">
+                                                <Setter Property="Text" Value="▸ " />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCompletedExpanded}" Value="True">
+                                                        <Setter Property="Text" Value="▾ " />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Run.Style>
+                                    </Run><Run Text="{loc:Tr Completed_Header}" /><Run Text="{Binding CompletedTasks.Count, Mode=OneWay, StringFormat=' [{0}]'}" />
+                                </TextBlock>
+                            </Button>
+                            <Rectangle Height="1" Margin="0,6,0,0" Fill="{StaticResource DividerBrush}" />
                         </StackPanel>
 
-                        <ItemsControl Grid.Row="5" MaxHeight="170" Style="{StaticResource VirtualList}"
-                                      ItemsSource="{Binding CompletedView}" ItemTemplate="{StaticResource CompletedTaskTemplate}" />
+                        <ItemsControl x:Name="CompletedList" Grid.Row="5" MaxHeight="170" Style="{StaticResource VirtualList}"
+                                      ItemsSource="{Binding CompletedView}" ItemTemplate="{StaticResource CompletedTaskTemplate}">
+                            <ItemsControl.Visibility>
+                                <Binding Path="IsCompletedExpanded">
+                                    <Binding.Converter>
+                                        <BooleanToVisibilityConverter />
+                                    </Binding.Converter>
+                                </Binding>
+                            </ItemsControl.Visibility>
+                        </ItemsControl>
                     </Grid>
 
                     <!-- ───────── SAĞ: LOG + GRAFİK ───────── -->

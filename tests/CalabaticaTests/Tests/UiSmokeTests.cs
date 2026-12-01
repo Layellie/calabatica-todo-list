@@ -131,6 +131,22 @@ internal static class UiSmokeTests
         uiVm.SelectedScaleOption = scaleBefore;
         await Idle();
 
+        // Tamamlananlar kapalıyken aktif liste büyür; açılınca liste görünür ve sınırlı yükseklikte kalır.
+        var activeList = (System.Windows.FrameworkElement)win.FindName("ActiveList");
+        var completedList = (System.Windows.FrameworkElement)win.FindName("CompletedList");
+        await uiVm.CompleteTaskCommand.ExecuteAsync(uiVm.ActiveTasks.First(t => t.Recurrence == Recurrence.None));
+        await Idle();
+        double closedHeight = activeList.ActualHeight;
+        bool hiddenWhenClosed = !completedList.IsVisible && !uiVm.IsCompletedExpanded;
+        ((System.Windows.Controls.Button)win.FindName("CompletedHeader")).Command.Execute(null);
+        await Idle();
+        Check(hiddenWhenClosed && completedList.IsVisible && completedList.ActualHeight is > 0 and <= 171 && closedHeight > activeList.ActualHeight,
+            $"ui: completed section is closed by default and gives its space to the active list (active {closedHeight:0} closed vs {activeList.ActualHeight:0} open)");
+        Shot(winRoot, "main-completed-open");
+        uiVm.ToggleCompletedSectionCommand.Execute(null);
+        await Idle();
+        Shot(winRoot, "main-completed-closed");
+
         // Saat verilince hatırlatıcı satırı görünür (ekran görüntüsü: panelin en dolu hâli)
         uiVm.NewTaskTime = "14:00";
         await Idle();

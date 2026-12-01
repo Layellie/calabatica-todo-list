@@ -298,8 +298,23 @@ public sealed partial class MainViewModel
         SelectedAutoUpdateOption = OptionSets.Find(OptionSets.OnOff, _settings.AutoCheckUpdates);
         SelectedBreaksOption = OptionSets.Find(OptionSets.OnOff, _settings.BreaksEnabled);
         SelectedAutoNextOption = OptionSets.Find(OptionSets.OnOff, _settings.AutoStartNextFocus);
+        IsCompletedExpanded = _settings.ShowCompletedTasks;
         OnPropertyChanged(nameof(MinimizeToTray));
     }
+
+    // ───────── Tamamlananlar bölümü (katlanır; tercih hatırlanır) ─────────
+
+    [ObservableProperty]
+    private bool _isCompletedExpanded;
+
+    partial void OnIsCompletedExpandedChanged(bool value)
+    {
+        _settings.ShowCompletedTasks = value;
+        SaveSettingsIfReady();
+    }
+
+    [RelayCommand]
+    private void ToggleCompletedSection() => IsCompletedExpanded = !IsCompletedExpanded;
 
     private void SaveSettingsIfReady()
     {

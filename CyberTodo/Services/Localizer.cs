@@ -90,6 +90,8 @@ public sealed class Localizer : ObservableObject
         ["Overdue_Done"] = "✓ YAPTIM",
         ["Overdue_PlusHour"] = "+1 SAAT",
         ["Undo_Postpone"] = "{0} ertelendi",
+        ["Early_Message"] = "{0} henüz günü gelmedi ({1})",
+        ["Early_Anyway"] = "YİNE DE TAMAMLA",
 
         ["Smart_All"] = "TÜMÜ",
         ["Smart_Today"] = "BUGÜN",
@@ -392,6 +394,8 @@ public sealed class Localizer : ObservableObject
         ["Overdue_Done"] = "✓ DONE",
         ["Overdue_PlusHour"] = "+1 HOUR",
         ["Undo_Postpone"] = "{0} postponed",
+        ["Early_Message"] = "{0} is not due yet ({1})",
+        ["Early_Anyway"] = "COMPLETE ANYWAY",
 
         ["Smart_All"] = "ALL",
         ["Smart_Today"] = "TODAY",

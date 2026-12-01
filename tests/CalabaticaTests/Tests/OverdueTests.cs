@@ -141,6 +141,8 @@ internal static class OverdueTests
         weeklyClock.Advance(TimeSpan.FromHours(2));
         weeklyVm.Tick();
         await weeklyVm.PostponeTomorrowCommand.ExecuteAsync(sport);
+        weeklyClock.Advance(TimeSpan.FromDays(1)); // ertelendiği gün gelince yapılır (günü gelmeden tek tıkla tamamlanmaz)
+        weeklyVm.Tick();
         await weeklyVm.CompleteTaskCommand.ExecuteAsync(sport);
         var nextSport = weeklyVm.ActiveTasks.Single(t => t.Id == sport.SpawnedNextId);
         Check(nextSport.DueAt == today.AddDays(7).ToDateTime(new TimeOnly(13, 0)), "recurring postpone: a weekly task keeps its weekday: " + nextSport.DueAt);

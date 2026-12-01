@@ -27,6 +27,7 @@ internal static class Suites
         (nameof(QuickScheduleTests), QuickScheduleTests.Run),
         (nameof(ReminderDefaultTests), ReminderDefaultTests.Run),
         (nameof(OverdueTests), OverdueTests.Run),
+        (nameof(CompletedAndEarlyTests), CompletedAndEarlyTests.Run),
         (nameof(PackageVerificationTests), PackageVerificationTests.Run),
         (nameof(LoggingTests), LoggingTests.Run),
         (nameof(UiSmokeTests), UiSmokeTests.Run),

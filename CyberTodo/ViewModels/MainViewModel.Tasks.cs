@@ -126,11 +126,57 @@ public sealed partial class MainViewModel
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CompleteTaskAsync(CyberTask? task)
     {
-        if (task is null || task.IsCompleted || !TryBeginListMove())
+        if (task is null || task.IsCompleted)
         {
             return;
         }
 
+        // Tekrarlayan görevi tamamlayınca sıradaki kopya aynı yerde belirir; art arda basmak planı günlerce ileri
+        // atardı. Günü gelmemiş kopya tek tıkla tamamlanmaz (tüm yollar buradan geçer: kutu, mini pencere, klavye).
+        if (IsNotYetDue(task))
+        {
+            WarnEarlyCompletion(task);
+            return;
+        }
+
+        if (!TryBeginListMove())
+        {
+            return;
+        }
+
+        await CompleteWithUndoAsync(task);
+    }
+
+    private bool IsNotYetDue(CyberTask task) =>
+        task.Recurrence != Recurrence.None && task.DueAt is { } due && DateOnly.FromDateTime(due) > Today;
+
+    private ToastItem? _earlyCompletionToast;
+
+    private void WarnEarlyCompletion(CyberTask task)
+    {
+        if (_earlyCompletionToast is { } previous)
+        {
+            _toasts.Remove(previous); // her tıklamada yeni uyarı birikmesin
+        }
+
+        _earlyCompletionToast = ShowToast(
+            _loc.Format("Early_Message", task.Code, task.DueText),
+            ToastKind.Reminder,
+            _loc["Early_Anyway"],
+            async () =>
+            {
+                if (!task.IsCompleted && ActiveTasks.Contains(task))
+                {
+                    await CompleteWithUndoAsync(task);
+                }
+            },
+            s_earlyWarningLifetime);
+    }
+
+    private static readonly TimeSpan s_earlyWarningLifetime = TimeSpan.FromSeconds(10);
+
+    private async Task CompleteWithUndoAsync(CyberTask task)
+    {
         double sortOrder = task.SortOrder;
         CompleteCore(task, Now);
         PushUndo(_loc.Format("Undo_Complete", task.Code), async () =>
